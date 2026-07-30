@@ -4,12 +4,11 @@
 #![feature(portable_simd)]
 // #![allow(unused_imports)]
 
-
 mod tester;
 mod testsuits;
 
-use std::sync::Mutex;
 use std::sync::Arc;
+use std::sync::Mutex;
 pub use tester::*;
 use testsuits::util::*;
 
@@ -56,7 +55,6 @@ impl TestResult {
 const MAX_OVERLAPPING_PATTERN: usize = 8;
 const USE_U8: bool = true;
 
-
 pub struct Sample {
     // Note: for a byte x, bit 0 is (x>>7) & 1 and bit 7 is x & 1.
     b: Vec<u8>,
@@ -82,7 +80,7 @@ pub struct Sample {
     complexities: Mutex<Vec<Option<Vec<u16>>>>,
 
     // 最大游程
-    longest_run: Mutex<Option<[f64;2]>>,
+    longest_run: Mutex<Option<[f64; 2]>>,
 }
 
 fn u64_from(b: &[u8]) -> Vec<u64> {
@@ -146,7 +144,7 @@ impl From<&str> for Sample {
             e,
             pop,
             patterns: Mutex::new(vec![None; MAX_OVERLAPPING_PATTERN + 1]),
-            complexities: Mutex::new(vec![None;2]),
+            complexities: Mutex::new(vec![None; 2]),
             longest_run: Mutex::new(None),
         }
     }
@@ -186,7 +184,6 @@ impl From<&[u8]> for Sample {
     }
 }
 
-
 // move vec into sample
 impl From<Vec<u8>> for Sample {
     fn from(v: Vec<u8>) -> Self {
@@ -223,7 +220,6 @@ impl From<Vec<u8>> for Sample {
         }
     }
 }
-
 
 #[inline(always)]
 fn get_bit_unchecked_u64(b64: &[u64], i: usize) -> u8 {
@@ -332,43 +328,38 @@ impl Sample {
         testsuits::discrete_fourier(self)
     }
 
-    fn iter_u64(&'_ self) -> U8Iterator<'_>{
+    fn iter_u64(&'_ self) -> U8Iterator<'_> {
         U8Iterator::new(&self.b)
     }
 
-    fn tail_u64(&self) -> (u64, usize){
+    fn tail_u64(&self) -> (u64, usize) {
         tail_u64(&self.b)
     }
 }
 
-
 #[inline(always)]
-pub(crate) fn tail_u64(b:&[u8]) -> (u64, usize){
+pub(crate) fn tail_u64(b: &[u8]) -> (u64, usize) {
     let tail_bits_length = (b.len() % 8) * 8;
-    if tail_bits_length == 0{
+    if tail_bits_length == 0 {
         return (0, 0);
     }
     let length = b.len();
     let tail = u64_from_be_slice(&b[length & (!7)..]);
     (tail, tail_bits_length)
-
 }
 
 // U8Iterator iterates over a &[u8] with returned item u64
-pub(crate) struct U8Iterator<'a>{
+pub(crate) struct U8Iterator<'a> {
     curr: usize,
-    b: &'a [u8]
+    b: &'a [u8],
 }
-impl<'a> U8Iterator<'a>{
-    fn new(b: &'a [u8])-> Self{
-        U8Iterator{
-            curr: 0,
-            b
-        }
+impl<'a> U8Iterator<'a> {
+    fn new(b: &'a [u8]) -> Self {
+        U8Iterator { curr: 0, b }
     }
-    fn tail(&self) -> (u64, usize){
+    fn tail(&self) -> (u64, usize) {
         let tail_bits_length = (self.b.len() % 8) * 8;
-        if tail_bits_length == 0{
+        if tail_bits_length == 0 {
             return (0, 0);
         }
         let length = self.b.len();
@@ -377,20 +368,19 @@ impl<'a> U8Iterator<'a>{
     }
 }
 
-impl<'a> Iterator for U8Iterator<'a>{
+impl<'a> Iterator for U8Iterator<'a> {
     type Item = u64;
 
     #[inline]
     fn next(&mut self) -> Option<Self::Item> {
-        if self.curr + 8 <= self.b.len(){
-            let r = u64::from_be_bytes(self.b[self.curr..self.curr+8].try_into().unwrap());
+        if self.curr + 8 <= self.b.len() {
+            let r = u64::from_be_bytes(self.b[self.curr..self.curr + 8].try_into().unwrap());
             self.curr += 8;
             return Some(r);
         }
         None
     }
 }
-
 
 /// GM/T 0005-2021, 6.3 样本分布均匀性判定
 /// The value of qv[i] should distribute formally in [0,1].
@@ -405,8 +395,8 @@ pub fn qvalue_distribution(qv: &[f64], k: usize) -> f64 {
     // i/k <= v < (i+1)/k => i <= kv < i+1
     for v in qv {
         let mut idx = (*v * k as f64).floor() as usize;
-        if idx >= k{
-            idx = k-1;
+        if idx >= k {
+            idx = k - 1;
         }
         F[idx] += 1.0;
     }
@@ -418,8 +408,6 @@ pub fn qvalue_distribution(qv: &[f64], k: usize) -> f64 {
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 pub const LICENSE: &str = "Copyright (c) 2024 The OpenGM Group <opengm@yeah.net>";
 
-
-
 #[cfg(test)]
 mod test_data;
 
@@ -429,6 +417,7 @@ pub mod tests {
     use super::*;
     use rand::Rng;
     use std::collections::HashMap;
+    use std::fmt::Error;
     use std::fs;
     use std::time::Instant;
 
@@ -625,20 +614,59 @@ pub mod tests {
     #[test]
     fn test_iter() {
         let sample: Sample = E[..1000].into();
-        for (i, x) in sample.iter_u64().enumerate(){
+        for (i, x) in sample.iter_u64().enumerate() {
             println!("{}: {:016x} ", i, x);
         }
         println!("tail: {:016x}, {}", sample.tail_u64().0, sample.tail_u64().1);
-
     }
 
     #[test]
-    fn test_1ybits(){
+    fn test_1ybits() {
         let data = fs::read("data1y.bin").unwrap();
-        let bits = data.len()*8;
+        let bits = data.len() * 8;
         let sample = Sample::from(data);
         let result = sample_test(&sample, &get_testers(ALL_TESTS_FUNCS, bits));
         println!("{:#?}", result)
+    }
 
+    use oxicuda::fft::FftType;
+    use oxicuda::prelude::*; // 引入 OxiCUDA 的常用预导入模块
+    use oxicuda::fft::Plan1d;
+
+    #[test]
+    fn test_cuda() -> Result<(), Box<dyn std::error::Error>> {
+        oxicuda::init()?;
+
+        // 获取 0 号 GPU 设备并创建上下文
+        let device = Device::get(0)?;
+        let _context = Context::create(ContextFlags::SCHED_AUTO, device)?;
+
+        // 2. 准备 CPU 上的原始输入信号
+        let input_data: Vec<f32> = vec![1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0];
+        let num_elements = input_data.len();
+        let out_elements = num_elements / 2 + 1; // R2C 变换的输出复数个数
+
+        // 3. 分配类型安全的 GPU 显存
+        // DeviceBuffer 实现了 RAII 离开作用域会自动安全释放
+        let mut d_input = DeviceBuffer::from_slice(&input_data)?;
+        let mut d_output = DeviceBuffer::<[f32; 2]>::zeroed(out_elements)?;
+
+        // 4. 创建纯 Rust 实现的 FFT 计划 (无需官方 cuFFT 库)
+        let mut plan = Plan1d::new(num_elements, FftType::R2c)?;
+
+        // 5. 执行 GPU 计算（直接在底层转换为优化后的 PTX 运行）
+        plan.execute(&mut d_input, &mut d_output)?;
+
+        // 6. 将结果安全地读回 CPU 内存
+        let mut output_data = vec![[0.0, 0.0]; out_elements];
+        d_output.copy_dtoh(&mut output_data)?; // dtoh: Device to Host
+
+        // 7. 打印结果
+        println!("OxiCUDA FFT Result:");
+        for (i, complex) in output_data.iter().enumerate() {
+            println!("Bin [{}]: Real = {:.4}, Imag = {:.4}", i, complex[0], complex[1]);
+        }
+
+        Ok(())
     }
 }

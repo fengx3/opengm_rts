@@ -18,6 +18,8 @@ realfft = "3.5"
 rayon = {version = "1.12", optional = true}
 strum = { version = "0.28", features = ["derive"] }
 strum_macros = "0.28"
+oxicuda = { version = "0.5", features = ["full"] } 
+
 [dev-dependencies]
 rand = {version = "0.10"}
 
