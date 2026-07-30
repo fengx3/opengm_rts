@@ -13,8 +13,7 @@ use std::sync::Arc;
 pub use tester::*;
 use testsuits::util::*;
 
-
-#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug)]
+#[derive(Copy, Clone, PartialEq, Eq, Hash, Debug, strum_macros::Display)]
 pub enum TestFuncs {
     Frequency,              // 1. 频度检测
     BlockFrequency,         // 2. 块内频度检测
@@ -333,7 +332,7 @@ impl Sample {
         testsuits::discrete_fourier(self)
     }
 
-    fn iter_u64(&self) -> U8Iterator{
+    fn iter_u64(&'_ self) -> U8Iterator<'_>{
         U8Iterator::new(&self.b)
     }
 
@@ -428,7 +427,7 @@ mod test_data;
 pub mod tests {
     use super::test_data::E;
     use super::*;
-    use rand::RngCore;
+    use rand::Rng;
     use std::collections::HashMap;
     use std::fs;
     use std::time::Instant;

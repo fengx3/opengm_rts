@@ -239,7 +239,7 @@ fn main() {
 mod tests {
     use std::{fs, time::Instant};
 
-    use rand::RngCore;
+    use rand::Rng;
 
     use super::*;
 
@@ -256,7 +256,7 @@ mod tests {
         // println!("{:?}", testers);
         let mut samples: Vec<Sample> = Vec::new();
         let mut data = vec![0u8; NBITS];
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         for _ in 0..1000 {
             rng.fill_bytes(&mut data);
             samples.push(Sample::from(data.as_slice()));
@@ -273,7 +273,7 @@ mod tests {
     fn test_gen_data() {
         const NBITS: usize = 10000 * 10000 / 8;
         let mut data = vec![0u8; NBITS];
-        let mut rng = rand::thread_rng();
+        let mut rng = rand::rng();
         for i in 0..1000 {
             rng.fill_bytes(&mut data);
             let filename = format!("./data1y/{:03}.bin", i);

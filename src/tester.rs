@@ -10,66 +10,67 @@ pub const ALPHA: f64 = 0.01;
 pub const SAMPLE_DISTRIBUTION_K: usize = 10;
 pub const SAMPLE_DISTRIBUTION_ALPHA_T: f64 = 0.0001;
 
-impl Display for TestFuncs {
-    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
-        match *self {
-            TestFuncs::Frequency => {
-                write!(f, "Frequency")
-            }
-            TestFuncs::BlockFrequency => {
-                write!(f, "BlockFrequency")
-            }
-            TestFuncs::Poker => {
-                write!(f, "Poker")
-            }
-            TestFuncs::Serial1 => {
-                write!(f, "Serial1")
-            }
-            TestFuncs::Serial2 => {
-                write!(f, "Serial2")
-            }
-            TestFuncs::Runs => {
-                write!(f, "Runs")
-            }
-            TestFuncs::RunsDistribution => {
-                write!(f, "RunsDistribution")
-            }
-            TestFuncs::LongestRun0 => {
-                write!(f, "LongestRun0")
-            }
-            TestFuncs::LongestRun1 => {
-                write!(f, "LongestRun1")
-            }
-            TestFuncs::BinaryDerivative => {
-                write!(f, "BinaryDerivative")
-            }
-            TestFuncs::Autocorrelation => {
-                write!(f, "Autocorrelation")
-            }
-            TestFuncs::Rank => {
-                write!(f, "Rank")
-            }
-            TestFuncs::CumulativeSumsForward => {
-                write!(f, "CumulativeSumsForward")
-            }
-            TestFuncs::CumulativeSumsBackward => {
-                write!(f, "CumulativeSumsBackward")
-            }
-            TestFuncs::ApproximateEntropy => {
-                write!(f, "ApproximateEntropy")
-            }
-            TestFuncs::LinearComplexity => {
-                write!(f, "LinearComplexity")
-            }
-            TestFuncs::Universal => {
-                write!(f, "Universal")
-            }
-            TestFuncs::DiscreteFourier => {
-                write!(f, "DiscreteFourier")
-            }
-        }
-    }
-}
+// use strum_macros::Display
+// impl Display for TestFuncs {
+//     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+//         match *self {
+//             TestFuncs::Frequency => {
+//                 write!(f, "Frequency")
+//             }
+//             TestFuncs::BlockFrequency => {
+//                 write!(f, "BlockFrequency")
+//             }
+//             TestFuncs::Poker => {
+//                 write!(f, "Poker")
+//             }
+//             TestFuncs::Serial1 => {
+//                 write!(f, "Serial1")
+//             }
+//             TestFuncs::Serial2 => {
+//                 write!(f, "Serial2")
+//             }
+//             TestFuncs::Runs => {
+//                 write!(f, "Runs")
+//             }
+//             TestFuncs::RunsDistribution => {
+//                 write!(f, "RunsDistribution")
+//             }
+//             TestFuncs::LongestRun0 => {
+//                 write!(f, "LongestRun0")
+//             }
+//             TestFuncs::LongestRun1 => {
+//                 write!(f, "LongestRun1")
+//             }
+//             TestFuncs::BinaryDerivative => {
+//                 write!(f, "BinaryDerivative")
+//             }
+//             TestFuncs::Autocorrelation => {
+//                 write!(f, "Autocorrelation")
+//             }
+//             TestFuncs::Rank => {
+//                 write!(f, "Rank")
+//             }
+//             TestFuncs::CumulativeSumsForward => {
+//                 write!(f, "CumulativeSumsForward")
+//             }
+//             TestFuncs::CumulativeSumsBackward => {
+//                 write!(f, "CumulativeSumsBackward")
+//             }
+//             TestFuncs::ApproximateEntropy => {
+//                 write!(f, "ApproximateEntropy")
+//             }
+//             TestFuncs::LinearComplexity => {
+//                 write!(f, "LinearComplexity")
+//             }
+//             TestFuncs::Universal => {
+//                 write!(f, "Universal")
+//             }
+//             TestFuncs::DiscreteFourier => {
+//                 write!(f, "DiscreteFourier")
+//             }
+//         }
+//     }
+// }
 
 pub const ALL_TESTS_FUNCS: &[TestFuncs] = &[
     TestFuncs::Frequency,

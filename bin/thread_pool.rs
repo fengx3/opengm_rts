@@ -84,7 +84,7 @@ mod tests {
         time::Instant,
     };
 
-    use rand::RngCore;
+    use rand::Rng;
 
     use crate::{get_testers, sample_test, Sample, ALL_TESTS_FUNCS};
 
@@ -141,7 +141,7 @@ mod tests {
 
         // The reading thread
         thread::spawn(move || {
-            let mut rng = rand::thread_rng();
+            let mut rng = rand::rng();
             let mut data = vec![0u8; NBITS];
             for i in 0..1000 {
                 println!("sample: {}", i);

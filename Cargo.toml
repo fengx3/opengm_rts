@@ -15,10 +15,11 @@ repository = "https://github.com/opengm-libs/opengm_rts"
 libm = "0.2"
 rustfft = "6.4"
 realfft = "3.5"
-rayon = {version = "1.10", optional = true}
-
+rayon = {version = "1.12", optional = true}
+strum = { version = "0.28", features = ["derive"] }
+strum_macros = "0.28"
 [dev-dependencies]
-rand = {version = "0.9"}
+rand = {version = "0.10"}
 
 
 [features]
