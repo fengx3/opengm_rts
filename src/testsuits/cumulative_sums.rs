@@ -19,6 +19,28 @@ pub(crate) fn cumulative_sums_backward(sample: &Sample) -> TestResult {
 
 ////////////////////////////////////////////////////////////////
 
+fn cumulative_sums_p_value(n: i32, z: i32) -> f64 {
+    // GB/T 32915-2026, 5.12.2: floor the complete fraction, including negative bounds.
+    let (n, z) = (i64::from(n), i64::from(z));
+    let n_over_z = n as f64 / z as f64;
+    let upper = ((n_over_z - 1.0) / 4.0).floor() as i64;
+    let lower1 = ((-n_over_z + 1.0) / 4.0).floor() as i64;
+    let lower2 = ((-n_over_z - 3.0) / 4.0).floor() as i64;
+    let mut sum1 = 0.0;
+    for k in lower1..=upper {
+        sum1 += normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
+        sum1 -= normal(((4 * k - 1) * z) as f64 / sqrt(n as f64));
+    }
+
+    let mut sum2 = 0.0;
+    for k in lower2..=upper {
+        sum2 += normal(((4 * k + 3) * z) as f64 / sqrt(n as f64));
+        sum2 -= normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
+    }
+
+    return 1.0 - sum1 + sum2;
+}
+
 /// 累加和检测
 #[cfg(test)]
 pub(crate) fn cumulative_sums_forward_epsilon(sample: &Sample) -> TestResult {
@@ -63,23 +85,7 @@ fn cumulative_sums_inner_epsilon(e: &[u8], forward: bool) -> f64 {
         }
     }
 
-    let mut sum1 = 0.0;
-    let mut k = (-n / z + 1) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum1 += normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        sum1 -= normal(((4 * k - 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    let mut sum2 = 0.0;
-    let mut k = (-n / z - 3) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum2 += normal(((4 * k + 3) * z) as f64 / sqrt(n as f64));
-        sum2 -= normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    return 1.0 - sum1 + sum2;
+    cumulative_sums_p_value(n, z)
 }
 
 ////////////////////////////////////////////////////////////////
@@ -128,23 +134,7 @@ fn cumulative_sums_inner_u64(b64: &[u64], n: usize, forward: bool) -> f64 {
         }
     }
 
-    let mut sum1 = 0.0;
-    let mut k = (-n / z + 1) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum1 += normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        sum1 -= normal(((4 * k - 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    let mut sum2 = 0.0;
-    let mut k = (-n / z - 3) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum2 += normal(((4 * k + 3) * z) as f64 / sqrt(n as f64));
-        sum2 -= normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    return 1.0 - sum1 + sum2;
+    cumulative_sums_p_value(n, z)
 }
 
 //////////////////////////////////////////////////////////////////
@@ -269,23 +259,7 @@ fn cumulative_sums_inner_u8(b8: &[u8], n: usize, forward: bool) -> f64 {
         z = if sup > -inf { sup } else { -inf };
     }
 
-    let mut sum1 = 0.0;
-    let mut k = (-n / z + 1) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum1 += normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        sum1 -= normal(((4 * k - 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    let mut sum2 = 0.0;
-    let mut k = (-n / z - 3) / 4;
-    while k <= (n / z - 1) / 4 {
-        sum2 += normal(((4 * k + 3) * z) as f64 / sqrt(n as f64));
-        sum2 -= normal(((4 * k + 1) * z) as f64 / sqrt(n as f64));
-        k += 1;
-    }
-
-    return 1.0 - sum1 + sum2;
+    cumulative_sums_p_value(n, z)
 }
 
 #[cfg(test)]
@@ -304,6 +278,16 @@ mod tests {
         let sample: Sample = tv.0.into();
         assert_eq!(cumulative_sums_backward_epsilon(&sample), tv.2);
         assert_eq!(cumulative_sums_backward_u64(&sample), tv.2);
+    }
+
+    #[test]
+    fn negative_fractional_bounds() {
+        // Independent regression vector, not an Annex C example.
+        for result in [cumulative_sums_forward(&"11101000".into()),
+                       cumulative_sums_backward(&"00010111".into())] {
+            assert!((result.pv - 0.575494771540).abs() < 1e-12);
+            assert_eq!(result.qv, result.pv);
+        }
     }
 
     #[test]

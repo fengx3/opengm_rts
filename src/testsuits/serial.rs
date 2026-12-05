@@ -179,6 +179,17 @@ mod tests {
     use crate::{test_data::E, Sample};
 
     #[test]
+    fn gb_t_32915_2026_c4() {
+        // Same 128-bit input as the older m=2 example, now with m=3.
+        let sample: Sample = get_test_vec(crate::TestFuncs::Serial1).0.into();
+        for (result, expected) in [(serial1(&sample, 3), 0.449947),
+                                   (serial2(&sample, 3), 0.362176)] {
+            assert!((result.pv - expected).abs() <= 0.5e-6);
+            assert_eq!(result.qv, result.pv);
+        }
+    }
+
+    #[test]
     fn test_basic() {
         let tv = get_test_vec(crate::TestFuncs::Serial1);
         let sample: Sample = tv.0.into();
